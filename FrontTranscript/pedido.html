@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            --bg: #f4f7f9;
+            --ink: #18212b;
+            --muted: #66717f;
+            --line: #d7dee6;
+            --panel: #ffffff;
+            --blue: #1d5f99;
+            --green: #16805a;
+            --amber: #a76712;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        header {
+            background: #12324a;
+            color: #fff;
+            padding: 28px 40px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        header p {
+            margin: 0;
+            max-width: 820px;
+            color: #dce8f2;
+            line-height: 1.5;
+        }
+
+        main {
+            width: min(1120px, calc(100% - 32px));
+            margin: 24px auto 40px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .panel,
+        .result,
+        .metric {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        .panel {
+            padding: 22px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        label {
+            display: grid;
+            gap: 7px;
+            color: #334150;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #bec8d2;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 16px;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        button,
+        .link-button {
+            border: 0;
+            border-radius: 6px;
+            padding: 13px 18px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 48px;
+            text-decoration: none;
+            display: inline-grid;
+            place-items: center;
+        }
+
+        .link-button {
+            background: #52606d;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: .68;
+        }
+
+        .status {
+            border-left: 5px solid var(--amber);
+            padding: 14px 16px;
+            background: #fff7e8;
+            color: #4f3513;
+            border-radius: 6px;
+        }
+
+        .status.ok {
+            border-left-color: var(--green);
+            background: #edf9f3;
+            color: #123f2f;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            padding: 16px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 28px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #edf2f6;
+            color: #2d3a47;
+            font-size: 13px;
+        }
+
+        td input {
+            min-width: 92px;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 18px;
+            background: #fff;
+            border: 1px dashed #b9c5d0;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 820px) {
+            header {
+                padding: 24px 18px;
+            }
+
+            .controls,
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Pedido</h1>
+        <p>Revise os produtos selecionados, ajuste as quantidades e informe a data antes de gravar na tabela PEDIDO.</p>
+    </header>
+
+    <main>
+        <section class="panel">
+            <form class="controls" id="formPedido">
+                <label>
+                    Data do pedido
+                    <input id="dataPedido" type="datetime-local" required>
+                </label>
+                <label>
+                    Data prevista de entrega
+                    <input id="dataEntrega" type="date">
+                </label>
+                <label>
+                    Cliente
+                    <input id="clientePedido" type="text" placeholder="Opcional">
+                </label>
+                <label>
+                    Fornecedor
+                    <input id="fornecedorPedido" type="text" placeholder="Opcional">
+                </label>
+                <div class="actions-row">
+                    <button id="botaoGravar" type="submit">Gravar pedido</button>
+                    <a class="link-button" href="/">Voltar</a>
+                </div>
+            </form>
+        </section>
+
+        <div id="statusPedido" class="status">Confira os itens selecionados antes de gravar.</div>
+
+        <section class="metrics" aria-label="Resumo do pedido">
+            <article class="metric">
+                <span>Itens</span>
+                <strong id="totalItens">0</strong>
+            </article>
+            <article class="metric">
+                <span>Quantidade total</span>
+                <strong id="quantidadeTotal">0</strong>
+            </article>
+            <article class="metric">
+                <span>Valor total</span>
+                <strong id="valorTotal">R$ 0,00</strong>
+            </article>
+        </section>
+
+        <section class="result">
+            <div class="table-wrap">
+                <table id="tabelaPedido" hidden>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>EAN</th>
+                            <th>Produto</th>
+                            <th>Qtd. disponivel</th>
+                            <th>Qtd. pedido</th>
+                            <th>Preco oferta</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhasPedido"></tbody>
+                </table>
+            </div>
+            <div id="pedidoVazio" class="empty">Nenhum item selecionado. Volte para a tela de ofertas e marque os produtos desejados.</div>
+        </section>
+    </main>
+
+    <script>
+        const formPedido = document.getElementById("formPedido");
+        const botaoGravar = document.getElementById("botaoGravar");
+        const statusPedido = document.getElementById("statusPedido");
+        const linhasPedido = document.getElementById("linhasPedido");
+        const tabelaPedido = document.getElementById("tabelaPedido");
+        const pedidoVazio = document.getElementById("pedidoVazio");
+        let itensPedido = JSON.parse(sessionStorage.getItem("itensPedido") || "[]");
+        let pedidoGravado = false;
+
+        function moeda(valor) {
+            return Number(valor).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+        }
+
+        function dataAtualLocal() {
+            const agora = new Date();
+            agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+            return agora.toISOString().slice(0, 16);
+        }
+
+        function atualizarResumo() {
+            const quantidadeTotal = itensPedido.reduce((total, item) => total + Number(item.quantidade || 0), 0);
+            const valorTotal = itensPedido.reduce((total, item) => total + Number(item.quantidade || 0) * Number(item.preco_oferta || 0), 0);
+
+            document.getElementById("totalItens").textContent = itensPedido.length;
+            document.getElementById("quantidadeTotal").textContent = quantidadeTotal;
+            document.getElementById("valorTotal").textContent = moeda(valorTotal);
+        }
+
+        function renderizarPedido() {
+            linhasPedido.innerHTML = "";
+
+            if (itensPedido.length === 0) {
+                tabelaPedido.hidden = true;
+                pedidoVazio.hidden = false;
+                botaoGravar.disabled = true;
+                atualizarResumo();
+                return;
+            }
+
+            itensPedido.forEach((item, index) => {
+                const quantidade = Number(item.quantidade || 1);
+                const subtotal = quantidade * Number(item.preco_oferta || 0);
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.ean}</td>
+                    <td>${item.descricao || "-"}</td>
+                    <td>${item.quantidade_disponivel || 0}</td>
+                    <td>
+                        <input class="quantidade-pedido" type="number" min="1" max="${item.quantidade_disponivel || 0}" value="${quantidade}" data-index="${index}">
+                    </td>
+                    <td>${moeda(item.preco_oferta)}</td>
+                    <td>${moeda(subtotal)}</td>
+                `;
+
+                linhasPedido.appendChild(tr);
+            });
+
+            tabelaPedido.hidden = false;
+            pedidoVazio.hidden = true;
+            botaoGravar.disabled = false;
+            atualizarResumo();
+        }
+
+        document.getElementById("dataPedido").value = dataAtualLocal();
+        renderizarPedido();
+
+        document.getElementById("dataPedido").addEventListener("input", () => {
+            pedidoGravado = false;
+        });
+        document.getElementById("dataEntrega").addEventListener("input", () => {
+            pedidoGravado = false;
+        });
+        document.getElementById("clientePedido").addEventListener("input", () => {
+            pedidoGravado = false;
+        });
+        document.getElementById("fornecedorPedido").addEventListener("input", () => {
+            pedidoGravado = false;
+        });
+
+        linhasPedido.addEventListener("input", (event) => {
+            if (!event.target.classList.contains("quantidade-pedido")) {
+                return;
+            }
+
+            const index = Number(event.target.dataset.index);
+            const maximo = Number(event.target.max || 0);
+            let quantidade = Number(event.target.value || 1);
+
+            if (maximo > 0 && quantidade > maximo) {
+                quantidade = maximo;
+                event.target.value = maximo;
+            }
+
+            itensPedido[index].quantidade = quantidade;
+            sessionStorage.setItem("itensPedido", JSON.stringify(itensPedido));
+            pedidoGravado = false;
+            renderizarPedido();
+        });
+
+        async function enviarPedido(payload) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 20000);
+
+            try {
+                const response = await fetch("/api/criar-pedido/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                const texto = await response.text();
+                const data = texto ? JSON.parse(texto) : {};
+
+                if (!response.ok) {
+                    throw new Error(data.erro || "Nao foi possivel gravar o pedido.");
+                }
+
+                return data;
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    throw new Error("O servidor demorou demais para responder. Feche o executavel e abra novamente.");
+                }
+                throw error;
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        formPedido.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (pedidoGravado) {
+                statusPedido.className = "status ok";
+                statusPedido.textContent = "Este pedido ja foi gravado. Altere a data ou alguma quantidade para gravar novamente.";
+                return;
+            }
+
+            botaoGravar.disabled = true;
+            botaoGravar.textContent = "Gravando...";
+            statusPedido.className = "status";
+            statusPedido.textContent = "Gravando itens selecionados na tabela PEDIDO...";
+
+            try {
+                const data = await enviarPedido({
+                    data_pedido: document.getElementById("dataPedido").value,
+                    data_entrega: document.getElementById("dataEntrega").value,
+                    cliente: document.getElementById("clientePedido").value,
+                    fornecedor: document.getElementById("fornecedorPedido").value,
+                    itens: itensPedido.map((item) => ({
+                        ean: item.ean,
+                        quantidade: item.quantidade
+                    }))
+                });
+
+                sessionStorage.removeItem("itensPedido");
+                pedidoGravado = true;
+                statusPedido.className = "status ok";
+                statusPedido.textContent = `${data.mensagem} Chave: ${data.chave_pedido}. Planilha e PDF salvos na pasta local_pedidos.`;
+                botaoGravar.disabled = false;
+                botaoGravar.textContent = "Gravar pedido";
+            } catch (error) {
+                statusPedido.className = "status";
+                statusPedido.textContent = error.message;
+                botaoGravar.disabled = false;
+                botaoGravar.textContent = "Gravar pedido";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -131,9 +131,24 @@
 
         .controls {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: 1fr auto;
             gap: 16px;
             align-items: end;
+        }
+
+        .category-controls {
+            display: grid;
+            grid-template-columns: 140px 1fr 140px 160px auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 0 12px 12px;
         }
 
         .path-controls {
@@ -149,7 +164,8 @@
             font-weight: 700;
         }
 
-        input {
+        input,
+        select {
             width: 100%;
             border: 1px solid #bec8d2;
             border-radius: 6px;
@@ -215,6 +231,10 @@
             overflow: hidden;
         }
 
+        .table-wrap {
+            overflow-x: auto;
+        }
+
         th,
         td {
             padding: 12px;
@@ -233,6 +253,40 @@
             color: #2c3743;
         }
 
+        td input {
+            min-width: 92px;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        td input[type="checkbox"] {
+            min-width: 18px;
+            width: 18px;
+            height: 18px;
+        }
+
+        td select {
+            min-width: 190px;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .inline-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .inline-actions button {
+            min-height: 38px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .danger {
+            background: #a33a2b;
+        }
+
         .empty {
             color: var(--muted);
             padding: 18px;
@@ -249,6 +303,7 @@
             .overview,
             .tabs,
             .controls,
+            .category-controls,
             .metrics {
                 grid-template-columns: 1fr;
             }
@@ -292,6 +347,8 @@
         <nav class="tabs" aria-label="Etapas">
             <button class="tab active" type="button" data-tab="planilhas">Planilhas</button>
             <button class="tab" type="button" data-tab="ofertas">Ofertas</button>
+            <button class="tab" type="button" data-tab="categorias">Categorias</button>
+            <button class="tab" type="button" data-tab="base">Base</button>
         </nav>
 
         <section class="tab-panel active" id="tab-planilhas">
@@ -338,10 +395,6 @@
                         Taxa aceita
                         <input id="taxa" type="number" min="0" step="0.01" value="0.20">
                     </label>
-                    <label>
-                        Quantidade minima
-                        <input id="qtd_ped" type="number" min="1" step="1" value="20">
-                    </label>
                     <button id="botao" type="submit">Gerar ofertas</button>
                 </form>
             </section>
@@ -368,19 +421,103 @@
             </section>
 
             <section class="result">
-                <table id="tabela" hidden>
-                    <thead>
-                        <tr>
-                            <th>EAN</th>
-                            <th>Produto</th>
-                            <th>Preco rede</th>
-                            <th>Preco oferta</th>
-                            <th>Diferenca</th>
-                        </tr>
-                    </thead>
-                    <tbody id="linhas"></tbody>
-                </table>
+                <div class="table-wrap">
+                    <table id="tabela" hidden>
+                        <thead>
+                            <tr>
+                                <th>Selecionar</th>
+                                <th>ID</th>
+                                <th>EAN</th>
+                                <th>Produto</th>
+                                <th>Qtd. disponivel</th>
+                                <th>Qtd. escolhida</th>
+                                <th>Taxa produto</th>
+                                <th>Preco rede</th>
+                                <th>Preco oferta</th>
+                                <th>Desconto vs. rede</th>
+                                <th>Diferenca</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linhas"></tbody>
+                    </table>
+                </div>
+                <div class="actions" id="acoesPedido" hidden>
+                    <button id="botaoPedido" type="button">Montar pedido</button>
+                </div>
                 <div id="vazio" class="empty">As ofertas validas aparecem aqui depois da execucao.</div>
+            </section>
+        </section>
+
+        <section class="tab-panel" id="tab-categorias">
+            <section class="panel">
+                <form class="category-controls" id="formCategoria">
+                    <label>
+                        Codigo da categoria
+                        <input id="categoriaCodigo" type="number" min="1" required>
+                    </label>
+                    <label>
+                        Descricao
+                        <input id="categoriaDescricao" type="text" required>
+                    </label>
+                    <label>
+                        Mark
+                        <input id="categoriaMark" type="number" step="0.01" value="0">
+                    </label>
+                    <label>
+                        Prioridade
+                        <input id="categoriaPrioridade" type="text" value="Media">
+                    </label>
+                    <button id="botaoCategoria" type="submit">Criar categoria</button>
+                </form>
+            </section>
+
+            <div id="statusCategoria" class="status">Carregue ou cadastre categorias para usar na BASE.</div>
+
+            <section class="result">
+                <div class="table-wrap">
+                    <table id="tabelaCategorias">
+                        <thead>
+                            <tr>
+                                <th>Codigo</th>
+                                <th>Descricao</th>
+                                <th>Mark</th>
+                                <th>Prioridade</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linhasCategorias"></tbody>
+                    </table>
+                </div>
+                <div id="categoriasVazio" class="empty" hidden>Nenhuma categoria cadastrada.</div>
+            </section>
+        </section>
+
+        <section class="tab-panel" id="tab-base">
+            <section class="panel">
+                <button id="botaoCarregarBase" type="button">Atualizar tabela BASE</button>
+            </section>
+
+            <div id="statusBase" class="status">Escolha a categoria de cada item da BASE e salve a linha desejada.</div>
+
+            <section class="result">
+                <div class="table-wrap">
+                    <table id="tabelaBaseCategorias">
+                        <thead>
+                            <tr>
+                                <th>EAN</th>
+                                <th>Produto</th>
+                                <th>NCM</th>
+                                <th>Preco atual</th>
+                                <th>Preco anterior</th>
+                                <th>Ultima atualizacao</th>
+                                <th>Categoria</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linhasBaseCategorias"></tbody>
+                    </table>
+                </div>
+                <div id="baseVazio" class="empty" hidden>Nenhum item encontrado na BASE.</div>
             </section>
         </section>
     </main>
@@ -388,13 +525,29 @@
     <script>
         const form = document.getElementById("form");
         const formImportacao = document.getElementById("formImportacao");
+        const formCategoria = document.getElementById("formCategoria");
         const botao = document.getElementById("botao");
         const botaoImportar = document.getElementById("botaoImportar");
+        const botaoCategoria = document.getElementById("botaoCategoria");
+        const botaoCarregarBase = document.getElementById("botaoCarregarBase");
         const statusBox = document.getElementById("status");
         const statusImportacao = document.getElementById("statusImportacao");
+        const statusCategoria = document.getElementById("statusCategoria");
+        const statusBase = document.getElementById("statusBase");
         const linhas = document.getElementById("linhas");
         const tabela = document.getElementById("tabela");
         const vazio = document.getElementById("vazio");
+        const acoesPedido = document.getElementById("acoesPedido");
+        const botaoPedido = document.getElementById("botaoPedido");
+        const linhasCategorias = document.getElementById("linhasCategorias");
+        const categoriasVazio = document.getElementById("categoriasVazio");
+        const linhasBaseCategorias = document.getElementById("linhasBaseCategorias");
+        const baseVazio = document.getElementById("baseVazio");
+        let produtosGerados = [];
+        let categorias = [];
+        let baseItens = [];
+        let categoriasCarregadas = false;
+        let baseCarregada = false;
 
         document.querySelectorAll(".tab").forEach((tab) => {
             tab.addEventListener("click", () => {
@@ -402,14 +555,67 @@
                 document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
                 tab.classList.add("active");
                 document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
+
+                if (tab.dataset.tab === "categorias" && !categoriasCarregadas) {
+                    carregarCategorias();
+                }
+
+                if (tab.dataset.tab === "base" && !baseCarregada) {
+                    carregarBaseCategorias();
+                }
             });
         });
+
+        function escapar(valor) {
+            return String(valor ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
 
         function moeda(valor) {
             return Number(valor).toLocaleString("pt-BR", {
                 style: "currency",
                 currency: "BRL"
             });
+        }
+
+        function dataBrasil(valor) {
+            if (!valor) {
+                return "-";
+            }
+
+            const data = new Date(valor);
+            if (Number.isNaN(data.getTime())) {
+                return valor;
+            }
+
+            return data.toLocaleString("pt-BR");
+        }
+
+        function listaApi(data) {
+            return Array.isArray(data) ? data : (data.results || []);
+        }
+
+        async function apiJson(url, opcoes = {}) {
+            const response = await fetch(url, {
+                ...opcoes,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(opcoes.headers || {})
+                }
+            });
+            const texto = await response.text();
+            const data = texto ? JSON.parse(texto) : {};
+
+            if (!response.ok) {
+                const detalhes = Object.values(data || {}).flat().join(" ");
+                throw new Error(data.erro || data.detail || detalhes || "Nao foi possivel concluir a operacao.");
+            }
+
+            return data;
         }
 
         function atualizarMetricas(data) {
@@ -421,9 +627,11 @@
 
         function atualizarTabela(produtos) {
             linhas.innerHTML = "";
+            produtosGerados = produtos || [];
 
             if (!produtos || produtos.length === 0) {
                 tabela.hidden = true;
+                acoesPedido.hidden = true;
                 vazio.hidden = false;
                 vazio.textContent = "Nenhuma oferta ficou dentro da taxa configurada.";
                 return;
@@ -431,19 +639,280 @@
 
             produtos.slice(0, 20).forEach((produto) => {
                 const tr = document.createElement("tr");
+                const quantidadeDisponivel = produto.quantidade_disponivel || 0;
                 tr.innerHTML = `
+                    <td>
+                        <input class="selecionar-produto" type="checkbox" data-ean="${produto.ean}" aria-label="Selecionar ${produto.ean}">
+                    </td>
+                    <td>${produto.id}</td>
                     <td>${produto.ean}</td>
                     <td>${produto.descricao || "-"}</td>
+                    <td>${quantidadeDisponivel}</td>
+                    <td>
+                        <input type="number" min="1" max="${quantidadeDisponivel}" value="1" aria-label="Quantidade para ${produto.ean}">
+                    </td>
+                    <td>${produto.taxa_produto_percentual}%</td>
                     <td>${moeda(produto.preco_rede)}</td>
                     <td>${moeda(produto.preco_oferta)}</td>
+                    <td>${moeda(produto.desconto_valor)}</td>
                     <td>${produto.diferenca_percentual}%</td>
                 `;
                 linhas.appendChild(tr);
             });
 
             tabela.hidden = false;
+            acoesPedido.hidden = false;
             vazio.hidden = true;
         }
+
+        function opcoesCategoria(categoriaAtual) {
+            const selecionado = categoriaAtual ?? "";
+            const opcoes = ['<option value="">Sem categoria</option>'];
+
+            categorias.forEach((categoria) => {
+                const valor = String(categoria.categoria);
+                const texto = `${categoria.categoria} - ${categoria.desc_categoria || "Sem descricao"}`;
+                opcoes.push(`<option value="${valor}" ${String(selecionado) === valor ? "selected" : ""}>${escapar(texto)}</option>`);
+            });
+
+            return opcoes.join("");
+        }
+
+        async function carregarCategorias() {
+            statusCategoria.className = "status";
+            statusCategoria.textContent = "Carregando categorias...";
+
+            try {
+                const data = await apiJson("/api/categorias/");
+                categorias = listaApi(data).sort((a, b) => Number(a.categoria) - Number(b.categoria));
+                categoriasCarregadas = true;
+                renderizarCategorias();
+                statusCategoria.className = "status ok";
+                statusCategoria.textContent = `${categorias.length} categorias carregadas.`;
+            } catch (error) {
+                statusCategoria.textContent = error.message;
+            }
+        }
+
+        function renderizarCategorias() {
+            linhasCategorias.innerHTML = "";
+            categoriasVazio.hidden = categorias.length > 0;
+
+            categorias.forEach((categoria) => {
+                const tr = document.createElement("tr");
+                tr.dataset.categoria = categoria.categoria;
+                tr.innerHTML = `
+                    <td>${categoria.categoria}</td>
+                    <td><input class="categoria-descricao" type="text" value="${escapar(categoria.desc_categoria || "")}"></td>
+                    <td><input class="categoria-mark" type="number" step="0.01" value="${categoria.mark_categoria ?? 0}"></td>
+                    <td><input class="categoria-prioridade" type="text" value="${escapar(categoria.prioridade || "")}"></td>
+                    <td>
+                        <div class="inline-actions">
+                            <button type="button" data-acao="salvar-categoria">Salvar</button>
+                            <button class="danger" type="button" data-acao="excluir-categoria">Excluir</button>
+                        </div>
+                    </td>
+                `;
+                linhasCategorias.appendChild(tr);
+            });
+        }
+
+        async function criarCategoria(event) {
+            event.preventDefault();
+
+            botaoCategoria.disabled = true;
+            botaoCategoria.textContent = "Criando...";
+
+            try {
+                await apiJson("/api/categorias/", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        categoria: Number(document.getElementById("categoriaCodigo").value),
+                        desc_categoria: document.getElementById("categoriaDescricao").value,
+                        mark_categoria: Number(document.getElementById("categoriaMark").value || 0),
+                        prioridade: document.getElementById("categoriaPrioridade").value
+                    })
+                });
+                formCategoria.reset();
+                document.getElementById("categoriaMark").value = "0";
+                document.getElementById("categoriaPrioridade").value = "Media";
+                await carregarCategorias();
+                baseCarregada = false;
+            } catch (error) {
+                statusCategoria.className = "status";
+                statusCategoria.textContent = error.message;
+            } finally {
+                botaoCategoria.disabled = false;
+                botaoCategoria.textContent = "Criar categoria";
+            }
+        }
+
+        async function salvarCategoria(linha) {
+            const codigo = linha.dataset.categoria;
+            await apiJson(`/api/categorias/${codigo}/`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    desc_categoria: linha.querySelector(".categoria-descricao").value,
+                    mark_categoria: Number(linha.querySelector(".categoria-mark").value || 0),
+                    prioridade: linha.querySelector(".categoria-prioridade").value
+                })
+            });
+            await carregarCategorias();
+            baseCarregada = false;
+        }
+
+        async function excluirCategoria(linha) {
+            const codigo = linha.dataset.categoria;
+            if (!baseCarregada) {
+                const data = await apiJson("/api/bases/");
+                baseItens = listaApi(data);
+                baseCarregada = true;
+            }
+
+            const categoriaEmUso = baseItens.some((item) => String(item.categoria || "") === String(codigo));
+
+            if (categoriaEmUso) {
+                statusCategoria.className = "status";
+                statusCategoria.textContent = "Essa categoria esta em uso na BASE. Troque os itens antes de excluir.";
+                return;
+            }
+
+            await apiJson(`/api/categorias/${codigo}/`, { method: "DELETE" });
+            await carregarCategorias();
+            baseCarregada = false;
+        }
+
+        async function carregarBaseCategorias() {
+            statusBase.className = "status";
+            statusBase.textContent = "Carregando BASE e categorias...";
+
+            try {
+                if (!categoriasCarregadas) {
+                    await carregarCategorias();
+                }
+
+                const data = await apiJson("/api/bases/");
+                baseItens = listaApi(data).sort((a, b) => String(a.ean).localeCompare(String(b.ean)));
+                baseCarregada = true;
+                renderizarBaseCategorias();
+                statusBase.className = "status ok";
+                statusBase.textContent = `${baseItens.length} itens da BASE carregados.`;
+            } catch (error) {
+                statusBase.className = "status";
+                statusBase.textContent = error.message;
+            }
+        }
+
+        function renderizarBaseCategorias() {
+            linhasBaseCategorias.innerHTML = "";
+            baseVazio.hidden = baseItens.length > 0;
+
+            baseItens.slice(0, 80).forEach((item) => {
+                const tr = document.createElement("tr");
+                tr.dataset.ean = item.ean;
+                tr.innerHTML = `
+                    <td>${escapar(item.ean)}</td>
+                    <td>${escapar(item.descricao_f || "-")}</td>
+                    <td>${escapar(item.ncm || "-")}</td>
+                    <td>${moeda(item.preco_venda_embalagem_f || 0)}</td>
+                    <td>${item.preco_anterior_base == null ? "-" : moeda(item.preco_anterior_base)}</td>
+                    <td>${dataBrasil(item.data_ultima_atualizacao)}</td>
+                    <td><select class="base-categoria">${opcoesCategoria(item.categoria)}</select></td>
+                    <td>
+                        <div class="inline-actions">
+                            <button type="button" data-acao="salvar-base">Salvar</button>
+                        </div>
+                    </td>
+                `;
+                linhasBaseCategorias.appendChild(tr);
+            });
+        }
+
+        async function salvarCategoriaBase(linha) {
+            const ean = linha.dataset.ean;
+            const valor = linha.querySelector(".base-categoria").value;
+
+            await apiJson(`/api/bases/${encodeURIComponent(ean)}/`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    categoria: valor ? Number(valor) : null
+                })
+            });
+            await carregarBaseCategorias();
+        }
+
+        botaoPedido.addEventListener("click", () => {
+            const selecionados = [...document.querySelectorAll(".selecionar-produto:checked")].map((checkbox) => {
+                const linha = checkbox.closest("tr");
+                const quantidade = Number(linha.querySelector("input[type='number']").value || 0);
+                const produto = produtosGerados.find((item) => item.ean === checkbox.dataset.ean);
+
+                return {
+                    ...produto,
+                    quantidade
+                };
+            }).filter((produto) => produto && produto.quantidade > 0);
+
+            if (selecionados.length === 0) {
+                statusBox.className = "status";
+                statusBox.textContent = "Selecione pelo menos um produto para montar o pedido.";
+                return;
+            }
+
+            sessionStorage.setItem("itensPedido", JSON.stringify(selecionados));
+            window.location.href = "/pedido/";
+        });
+
+        formCategoria.addEventListener("submit", criarCategoria);
+
+        linhasCategorias.addEventListener("click", async (event) => {
+            const botaoAcao = event.target.closest("button[data-acao]");
+            if (!botaoAcao) {
+                return;
+            }
+
+            const linha = botaoAcao.closest("tr");
+            botaoAcao.disabled = true;
+
+            try {
+                if (botaoAcao.dataset.acao === "salvar-categoria") {
+                    await salvarCategoria(linha);
+                    statusCategoria.className = "status ok";
+                    statusCategoria.textContent = "Categoria atualizada.";
+                } else {
+                    await excluirCategoria(linha);
+                    statusCategoria.className = "status ok";
+                    statusCategoria.textContent = "Categoria excluida.";
+                }
+            } catch (error) {
+                statusCategoria.className = "status";
+                statusCategoria.textContent = error.message;
+            } finally {
+                botaoAcao.disabled = false;
+            }
+        });
+
+        botaoCarregarBase.addEventListener("click", carregarBaseCategorias);
+
+        linhasBaseCategorias.addEventListener("click", async (event) => {
+            const botaoAcao = event.target.closest("button[data-acao='salvar-base']");
+            if (!botaoAcao) {
+                return;
+            }
+
+            botaoAcao.disabled = true;
+
+            try {
+                await salvarCategoriaBase(botaoAcao.closest("tr"));
+                statusBase.className = "status ok";
+                statusBase.textContent = "Categoria do item atualizada.";
+            } catch (error) {
+                statusBase.className = "status";
+                statusBase.textContent = error.message;
+            } finally {
+                botaoAcao.disabled = false;
+            }
+        });
 
         formImportacao.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -501,8 +970,7 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        taxa: document.getElementById("taxa").value,
-                        qtd_ped: document.getElementById("qtd_ped").value
+                        taxa: document.getElementById("taxa").value
                     })
                 });
 

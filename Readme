@@ -1,10 +1,123 @@
-Iniciar venv = source .venv/bin/activate
+# Gerador de Ofertas - uso pelo terminal
 
-python3 manage.py runserver
+Este projeto e uma aplicacao Django que gera ofertas validas, permite montar pedidos e grava os itens na tabela `PEDIDO`.
 
-python
+## Rodar usando a venv no Windows
 
+Abra o PowerShell dentro da pasta do projeto:
 
-MySql
-mysql -u django_user -p
-senha: 123456
+```powershell
+cd C:\WorkSpace\Python\api-Transcript
+```
+
+Ative a venv:
+
+```powershell
+.\.venv-win\Scripts\Activate.ps1
+```
+
+Se o PowerShell bloquear a ativacao, use:
+
+```powershell
+.\.venv-win\Scripts\activate.bat
+```
+
+Confira se o Django esta carregando corretamente:
+
+```powershell
+python manage.py check
+```
+
+Inicie o servidor:
+
+```powershell
+python manage.py runserver
+```
+
+Depois abra no navegador:
+
+```text
+http://127.0.0.1:8000/
+```
+
+## Telas principais
+
+- `http://127.0.0.1:8000/` - tela para importar planilhas e gerar ofertas.
+- `http://127.0.0.1:8000/pedido/` - tela para revisar os itens selecionados e gravar pedido.
+- `http://127.0.0.1:8000/api/` - endpoints da API.
+
+## Banco usado no terminal
+
+Quando rodar pelo terminal com `python manage.py runserver`, o sistema usa este banco:
+
+```text
+C:\WorkSpace\Python\api-Transcript\db.sqlite3
+```
+
+Ao gravar um pedido pelo terminal, o sistema tambem cria a pasta:
+
+```text
+C:\WorkSpace\Python\api-Transcript\local_pedidos
+```
+
+Nessa pasta ficam:
+
+- uma planilha por pedido, como `pedido_000001.xlsx`;
+- um PDF por pedido, como `pedido_000001.pdf`;
+- o arquivo `sequencia_pedidos.txt`, usado para controlar a proxima chave sequencial.
+
+Para abrir no DB Browser for SQLite:
+
+1. Clique em `Open Database`.
+2. Escolha `C:\WorkSpace\Python\api-Transcript\db.sqlite3`.
+3. Va em `Browse Data`.
+4. Escolha a tabela desejada, por exemplo `PEDIDO`.
+
+## Banco usado pelo executavel
+
+Quando abrir o executavel em `dist\TranscriptDemo\TranscriptDemo.exe`, ele usa uma copia propria do banco:
+
+```text
+C:\WorkSpace\Python\api-Transcript\dist\TranscriptDemo\_internal\db.sqlite3
+```
+
+Por isso um pedido gravado pelo executavel aparece no banco da pasta `_internal`, e nao necessariamente no `db.sqlite3` da raiz.
+
+Os arquivos locais do pedido gerados pelo executavel ficam ao lado do `.exe`:
+
+```text
+C:\WorkSpace\Python\api-Transcript\dist\TranscriptDemo\local_pedidos
+```
+
+## Gerar o executavel novamente
+
+Com a venv ativa, rode:
+
+```powershell
+python -m PyInstaller TranscriptDemo.spec --noconfirm
+```
+
+O executavel sera gerado em:
+
+```text
+C:\WorkSpace\Python\api-Transcript\dist\TranscriptDemo\TranscriptDemo.exe
+```
+
+Feche o `TranscriptDemo.exe` antes de recompilar. Se ele estiver aberto, o Windows pode bloquear arquivos dentro da pasta `dist`.
+
+## Instalar dependencias do zero
+
+Se outra pessoa clonar o projeto e ainda nao tiver a venv pronta:
+
+```powershell
+python -m venv .venv-win
+.\.venv-win\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Depois disso, rode:
+
+```powershell
+python manage.py check
+python manage.py runserver
+```

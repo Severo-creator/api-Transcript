@@ -16,5 +16,6 @@ router.register(r'ncm', NcmViewSet)
 urlpatterns = [
     path('importar-fornecedor-rede/', ImportarFornecedorRedeView.as_view()),
     path('gerar-ofertas-validas/', GerarOfertasValidasView.as_view()),
+    path('criar-pedido/', CriarPedidoView.as_view()),
     path('', include(router.urls)),
 ]

@@ -11,12 +11,15 @@ from rest_framework.response import Response
 from rest_framework import status
 
 
-from .services import gerar_oferta
-from .services.ofertas_validas_service import gerar_ofertas_validas, importar_fornecedor_rede
+from .services.ofertas_validas_service import criar_pedido, gerar_ofertas_validas, importar_fornecedor_rede
 
 
 def oferta_page(request):
     return render(request, "oferta.html")
+
+
+def pedido_page(request):
+    return render(request, "pedido.html")
 
 class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.all()
@@ -55,7 +58,8 @@ class GerarOfertasValidasView(APIView):
     def post(self, request):
         try:
             taxa = float(request.data.get("taxa", 0.2))
-            qtd_ped = int(request.data.get("qtd_ped", 20))
+            qtd_ped_bruto = request.data.get("qtd_ped")
+            qtd_ped = int(qtd_ped_bruto) if qtd_ped_bruto not in [None, ""] else None
         except (TypeError, ValueError):
             return Response(
                 {"erro": "Informe uma taxa e uma quantidade validas."},
@@ -84,6 +88,27 @@ class ImportarFornecedorRedeView(APIView):
         except Exception as erro:
             return Response(
                 {"erro": f"Nao foi possivel importar as planilhas: {erro}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(resultado)
+
+
+class CriarPedidoView(APIView):
+    def post(self, request):
+        itens = request.data.get("itens", [])
+        data_pedido = request.data.get("data_pedido")
+        cliente = request.data.get("cliente", "")
+        fornecedor = request.data.get("fornecedor", "")
+        data_entrega = request.data.get("data_entrega", "")
+
+        try:
+            resultado = criar_pedido(itens, data_pedido, cliente, fornecedor, data_entrega)
+        except (ValueError, Rede.DoesNotExist, Oferta.DoesNotExist) as erro:
+            return Response({"erro": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as erro:
+            return Response(
+                {"erro": f"Nao foi possivel gravar o pedido: {erro}"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

@@ -16,9 +16,11 @@ CREATE TABLE IF NOT EXISTS FORNECEDOR (
     marca varchar(255),
     preco_custo_embalagem_f real,
     preco_venda_embalagem_f real,
+    preco_anterior_base real,
     embalagem_f integer,
     preco_unitario_f real,
-    estoque_f integer
+    estoque_f integer,
+    data_ultima_atualizacao datetime
 );
 
 CREATE TABLE IF NOT EXISTS CATEGORIA (

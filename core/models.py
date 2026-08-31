@@ -18,9 +18,11 @@ class Base(models.Model):
     marca = models.CharField(max_length=255, blank=True, null=True)
     preco_custo_embalagem_f = models.FloatField(blank=True, null=True)
     preco_venda_embalagem_f = models.FloatField(blank=True, null=True)
+    preco_anterior_base = models.FloatField(blank=True, null=True)
     embalagem_f = models.IntegerField(blank=True, null=True)
     preco_unitario_f = models.FloatField(blank=True, null=True)
     estoque_f = models.IntegerField(blank=True, null=True)
+    data_ultima_atualizacao = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         managed = False
