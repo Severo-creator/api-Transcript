@@ -52,6 +52,7 @@ class Fornecedor(models.Model):
     embalagem_f = models.IntegerField(blank=True, null=True)
     preco_unitario_f = models.FloatField(blank=True, null=True)
     estoque_f = models.IntegerField(blank=True, null=True)
+    em_linha = models.CharField(db_column='EmLinha', max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -124,6 +125,7 @@ class Rede(models.Model):
     contrato_r = models.FloatField(blank=True, null=True, db_comment='valores % de vantagens do Fornecedor')
     mark_r = models.FloatField(blank=True, null=True)
     venda_diaria_r = models.FloatField(blank=True, null=True)
+    em_linha = models.CharField(db_column='EmLinha', max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False

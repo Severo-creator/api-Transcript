@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS FORNECEDOR (
     embalagem_f integer,
     preco_unitario_f real,
     estoque_f integer,
-    data_ultima_atualizacao datetime
+    data_ultima_atualizacao datetime,
+    EmLinha varchar(255)
 );
 
 CREATE TABLE IF NOT EXISTS CATEGORIA (
@@ -59,7 +60,8 @@ CREATE TABLE IF NOT EXISTS REDE (
     preco_ultima_compra real,
     contrato_r real,
     mark_r real,
-    venda_diaria_r real
+    venda_diaria_r real,
+    EmLinha varchar(255)
 );
 
 CREATE TABLE IF NOT EXISTS OPERA (

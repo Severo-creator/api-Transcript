@@ -41,6 +41,11 @@ def _texto(valor):
     return str(valor).strip()
 
 
+def _valor_em_linha(row):
+    texto = _texto(_valor_linha(row, "EmLinha", "Em linha", "Em Linha", "em_linha", "EMLINHA"))
+    return texto or None
+
+
 def _numero(valor, padrao=0):
     if valor is None or pd.isna(valor):
         return padrao
@@ -255,19 +260,23 @@ def importar_fornecedor_rede(caminho_fornecedor, caminho_rede):
         )
         embalagem = int(_numero(_valor_linha(row, "Qtde Caixa"), 1) or 1)
         categoria_obj = categorias[indice % len(categorias)]
+        fornecedor_defaults = {
+            "ncm": ncm_valor,
+            "descricao_f": descricao,
+            "preco_venda_embalagem_f": preco,
+            "embalagem_f": embalagem,
+            "preco_unitario_f": preco / embalagem if embalagem else None,
+            "estoque_f": 100,
+            "industria": "Industria demonstracao",
+            "marca": "Marca demonstracao",
+        }
+        em_linha_fornecedor = _valor_em_linha(row)
+        if em_linha_fornecedor is not None:
+            fornecedor_defaults["em_linha"] = em_linha_fornecedor
 
         fornecedor, _ = Fornecedor.objects.update_or_create(
             ean=ean,
-            defaults={
-                "ncm": ncm_valor,
-                "descricao_f": descricao,
-                "preco_venda_embalagem_f": preco,
-                "embalagem_f": embalagem,
-                "preco_unitario_f": preco / embalagem if embalagem else None,
-                "estoque_f": 100,
-                "industria": "Industria demonstracao",
-                "marca": "Marca demonstracao",
-            },
+            defaults=fornecedor_defaults,
         )
         fornecedores_importados += 1
 
@@ -316,22 +325,27 @@ def importar_fornecedor_rede(caminho_fornecedor, caminho_rede):
             sem_fornecedor += 1
             continue
 
+        rede_defaults = {
+            "descricao_r": _texto(_valor_linha(row, "Descricao", "Descrição", "DescriÃ§Ã£o")),
+            "sku_r": _texto(_valor_linha(row, "NCM")),
+            "preco_venda_r": _numero(
+                _valor_linha(
+                    row,
+                    "Preco Medio Atacado (R$)",
+                    "Preço Médio Atacado (R$)",
+                    "PreÃ§o MÃ©dio Atacado (R$)",
+                )
+            ),
+            "contrato_r": _numero(_valor_linha(row, "Dif %")),
+            "preco_ultima_compra": _numero(_valor_linha(row, "COMPRA")),
+        }
+        em_linha_rede = _valor_em_linha(row)
+        if em_linha_rede is not None:
+            rede_defaults["em_linha"] = em_linha_rede
+
         Rede.objects.update_or_create(
             ean=fornecedor,
-            defaults={
-                "descricao_r": _texto(_valor_linha(row, "Descricao", "Descrição", "DescriÃ§Ã£o")),
-                "sku_r": _texto(_valor_linha(row, "NCM")),
-                "preco_venda_r": _numero(
-                    _valor_linha(
-                        row,
-                        "Preco Medio Atacado (R$)",
-                        "Preço Médio Atacado (R$)",
-                        "PreÃ§o MÃ©dio Atacado (R$)",
-                    )
-                ),
-                "contrato_r": _numero(_valor_linha(row, "Dif %")),
-                "preco_ultima_compra": _numero(_valor_linha(row, "COMPRA")),
-            },
+            defaults=rede_defaults,
         )
         redes_importadas += 1
 
